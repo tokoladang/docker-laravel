@@ -1,6 +1,6 @@
-FROM php:8.5-cli-alpine
+FROM php:8.6-cli-alpine
 
-ARG REDIS_VERSION=6.3.0 \
+ARG REDIS_VERSION=6.3.1 \
     SWOOLE_VERSION=6.2.3
 
 ENV ENABLE_SERVER=1 \
