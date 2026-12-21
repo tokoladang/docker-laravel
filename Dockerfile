@@ -1,7 +1,7 @@
 FROM php:8.6-cli-alpine
 
-ARG REDIS_VERSION=6.3.0 \
-    SWOOLE_VERSION=6.3.1
+ARG REDIS_VERSION=6.4.0RC3 \
+    SWOOLE_VERSION=6.3.2
 
 ENV ENABLE_SERVER=1 \
     ENABLE_WORKER=0 \
@@ -22,10 +22,11 @@ RUN set -ex; \
     su-exec
 
 # Install dependencies
-RUN set -ex; \
-    \
+RUN --mount=type=bind,from=ghcr.io/php/pie:bin,source=/pie,target=/usr/local/bin/pie \
     curl -sfL https://getcomposer.org/installer | php -- --install-dir=/usr/bin --filename=composer && \
     chmod +x /usr/bin/composer                                                                     && \
+    set -eux; \
+    \
     composer self-update --clean-backups && \
     apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \
@@ -35,11 +36,11 @@ RUN set -ex; \
         pcre2-dev \
         postgresql-dev \
         zlib-dev \
+        unzip \
     ; \
     \
     docker-php-ext-install -j$(nproc) intl pcntl pdo_pgsql sockets; \
-    pecl install redis-${REDIS_VERSION}; \
-    docker-php-ext-enable redis; \
+    pie install --no-cache phpredis/phpredis:${REDIS_VERSION}; \
     docker-php-source extract && \
     mkdir /usr/src/php/ext/swoole && \
     curl -sfL https://github.com/swoole/swoole-src/archive/v${SWOOLE_VERSION}.tar.gz -o swoole.tar.gz && \
